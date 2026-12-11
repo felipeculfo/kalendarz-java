@@ -2,14 +2,16 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.*;
 
 public class EventManager {
     private List<CalendarEvent> events;
-    // Pamiętaj, aby tutaj dopisać swoją logikę wczytywania/zapisu do pliku (np. saveEvents / loadEvents)
+    private static final File DATA_FILE =
+            new File(System.getProperty("user.home"), ".calendar_app/events.dat");
 
     public EventManager() {
         this.events = new ArrayList<>();
-        // loadEvents(); // Odkomentuj jeśli tak ładujesz dane
+         loadEvents();
     }
 
     public List<CalendarEvent> getEvents() {
@@ -46,7 +48,25 @@ public class EventManager {
     }
 
     public void saveEvents() {
-        // Twoja dotychczasowa logika zapisu do pliku .dat
+        File dir = DATA_FILE.getParentFile();
+        if (dir != null && !dir.exists()) dir.mkdirs();
+        try (ObjectOutputStream out = new ObjectOutputStream(
+                new BufferedOutputStream(new FileOutputStream(DATA_FILE)))) {
+            out.writeObject(new ArrayList<>(events));
+        } catch (IOException e) {
+            System.err.println("Nie udało się zapisać wydarzeń: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void loadEvents() {
+        if (!DATA_FILE.exists()) return;
+        try (ObjectInputStream in = new ObjectInputStream(
+                new BufferedInputStream(new FileInputStream(DATA_FILE)))) {
+            events.addAll((List<CalendarEvent>) in.readObject());
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Nie udało się wczytać wydarzeń: " + e.getMessage());
+        }
     }
 
     public List<String> checkReminders(LocalDateTime now) {

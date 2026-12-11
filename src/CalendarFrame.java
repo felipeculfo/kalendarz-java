@@ -88,8 +88,8 @@ public class CalendarFrame extends JFrame implements ClockTicker.TimeListener {
         controlPanel.add(new JLabel("Miesiąc:"));
 
         String[] monthNames = {
-                "January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"
+                "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
+                "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"
         };
         monthComboBox = new JComboBox<>(monthNames);
         monthComboBox.addActionListener(e -> handleDateChange());
@@ -177,24 +177,26 @@ public class CalendarFrame extends JFrame implements ClockTicker.TimeListener {
 
         // Nowa, globalna opcja zarządzania (edycja i usuwanie z poziomu tabeli)
         JMenuItem manageItem = new JMenuItem("Zarządzaj wydarzeniami");
-        manageItem.addActionListener(e -> {
-            if (eventManager.getEvents().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Brak wydarzeń w kalendarzu.", "Informacja", JOptionPane.INFORMATION_MESSAGE);
-                return;
-            }
-            GlobalEventsDialog globalDialog = new GlobalEventsDialog(this, eventManager);
-            globalDialog.setVisible(true);
-            // Odświeżamy widok kalendarza w tle po zamknięciu okna globalnego
-            try {
-                int year = Integer.parseInt(yearField.getText());
-                int month = monthComboBox.getSelectedIndex() + 1;
-                calendarPanel.updateCalendar(year, month);
-            } catch (NumberFormatException ignored) {}
-        });
+        manageItem.addActionListener(e -> openManageEventsDialog());
+        eventMenu.add(manageItem);
         eventMenu.add(manageItem);
 
         menuBar.add(eventMenu);
         setJMenuBar(menuBar);
+    }
+
+    private void openManageEventsDialog() {
+        if (eventManager.getEvents().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Brak wydarzeń w kalendarzu.", "Informacja", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        new GlobalEventsDialog(this, eventManager).setVisible(true);
+        // odśwież kalendarz w tle po zamknięciu okna
+        try {
+            int year = Integer.parseInt(yearField.getText());
+            int month = monthComboBox.getSelectedIndex() + 1;
+            calendarPanel.updateCalendar(year, month);
+        } catch (NumberFormatException ignored) {}
     }
 
     private void initSystemTray() {
@@ -223,19 +225,8 @@ public class CalendarFrame extends JFrame implements ClockTicker.TimeListener {
 
         // Globalne zarządzanie również z poziomu TrayIcon
         MenuItem manageEventItem = new MenuItem("Zarządzaj wydarzeniami...");
-        manageEventItem.addActionListener(e -> SwingUtilities.invokeLater(() -> {
-            if (eventManager.getEvents().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Brak wydarzeń w kalendarzu.", "Informacja", JOptionPane.INFORMATION_MESSAGE);
-                return;
-            }
-            GlobalEventsDialog globalDialog = new GlobalEventsDialog(this, eventManager);
-            globalDialog.setVisible(true);
-            try {
-                int year = Integer.parseInt(yearField.getText());
-                int month = monthComboBox.getSelectedIndex() + 1;
-                calendarPanel.updateCalendar(year, month);
-            } catch (NumberFormatException ignored) {}
-        }));
+        manageEventItem.addActionListener(e -> SwingUtilities.invokeLater(this::openManageEventsDialog));
+        popup.add(manageEventItem);
         popup.add(manageEventItem);
 
         popup.addSeparator();
@@ -266,7 +257,7 @@ public class CalendarFrame extends JFrame implements ClockTicker.TimeListener {
 
         if (dialog.isConfirmed()) {
             if (editIndex == -1) {
-                eventManager.addEvent(dialog.getEventTitle(), dialog.getEventDateTime());
+                eventManager.addEvent(dialog.getEventTitle(), dialog.getEventDescription(), dialog.getEventDateTime());
                 JOptionPane.showMessageDialog(this, "Wydarzenie zostało dodane pomyślnie!", "Sukces", JOptionPane.INFORMATION_MESSAGE);
             } else {
                 eventManager.updateEvent(editIndex, dialog.getEventTitle(), dialog.getEventDescription(), dialog.getEventDateTime());

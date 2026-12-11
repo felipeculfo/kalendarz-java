@@ -7,18 +7,18 @@
 
 public class Months {
     private static Month[] months = {
-            new Month("01", "January", 31),
-            new Month("02", "February", 28),
-            new Month("03", "March", 31),
-            new Month("04", "April", 30),
-            new Month("05", "May", 31),
-            new Month("06", "June", 30),
-            new Month("07", "July", 31),
-            new Month("08", "August", 31),
-            new Month("09", "September", 30),
-            new Month("10", "October", 31),
-            new Month("11", "November", 30),
-            new Month("12", "December", 31)};
+            new Month("01", "Styczeń", 31),
+            new Month("02", "Luty", 28),
+            new Month("03", "Marzec", 31),
+            new Month("04", "Kwiecień", 30),
+            new Month("05", "Maj", 31),
+            new Month("06", "Czerwiec", 30),
+            new Month("07", "Lipiec", 31),
+            new Month("08", "Sierpień", 31),
+            new Month("09", "Wrzesień", 30),
+            new Month("10", "Październik", 31),
+            new Month("11", "Listopad", 30),
+            new Month("12", "Grudzień", 31)};
 
 
     /**
